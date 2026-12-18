@@ -1,6 +1,7 @@
 # GreenPulse
 
-Internal municipal geospatial decision-support system for **GMT 352** aligned with **UN SDG 13 (Climate Action)** and **SDG 11 (Sustainable Cities and Communities)**.
+Internal municipal geospatial decision-support system.
+Live Web Map: https://kirdimdilara.github.io/urban-green-space/
 Pilot study area: **Türkiye** (Ankara, İstanbul, İzmir, Antalya, Konya, Bursa).
 
 ## Core Features
