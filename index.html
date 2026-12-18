@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GreenPulse GIS — Yeşil Alan Kaybı & Oran Analiz Portalı</title>
+  <title>GreenPulse — Yeşil alan kayıp ve oran analizi</title>
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -13,10 +13,7 @@
   <div id="authOverlay" class="auth-overlay">
     <div class="auth-card">
       <div class="auth-top">
-        <div class="brand-badge">
-          <span class="brand-dot"></span>
-          <span>GreenPulse</span>
-        </div>
+        <div class="brand-badge"><span>GreenPulse</span></div>
         <button id="langToggleAuth" class="btn" type="button">EN</button>
       </div>
       <h1 data-i18n="loginTitle">Belediye Personel Girişi</h1>
@@ -55,15 +52,11 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="topbar-left">
-        <div class="brand-badge">
-          <span class="brand-dot"></span>
-          <span>GreenPulse</span>
-        </div>
-        <span class="scope-pill" data-i18n="pilotScope">Pilot: Türkiye • SDG 13</span>
+        <div class="brand-badge"><span>GreenPulse</span></div>
       </div>
       <div class="topbar-right">
         <span id="userChip" class="user-chip">—</span>
-        <a href="sehir_oranlari.html" class="btn" data-i18n="cityRatiosLink">Şehir & Mahalle Oranları</a>
+        <a href="sehir_oranlari.html" class="btn" data-i18n="ratiosLink">Oranlar</a>
         <button id="langToggle" class="btn" type="button">EN</button>
         <button id="logoutBtn" class="btn" type="button" data-i18n="logoutBtn">Çıkış</button>
       </div>
@@ -73,21 +66,13 @@
       <!-- Sol Panel: Canlı Gelişmeler -->
       <aside class="left-panel">
         <div class="panel-header">
-          <h2>
-            <span class="live-dot"></span>
-            <span data-i18n="liveFeedTitle">Canlı Gelişmeler</span>
-          </h2>
+          <h2 data-i18n="liveFeedTitle">Canlı Gelişmeler</h2>
           <button id="pauseFeedBtn" class="btn" type="button" data-i18n="pauseBtn">Duraklat</button>
         </div>
-        <div class="feed-controls">
-          <select id="causeFilter">
-            <option value="all" data-i18n="filterAll">Tüm Kayıp Nedenleri / Çalışmalar</option>
-            <option value="drought" data-i18n="causeDrought">Kuraklık & Isı Stresi</option>
-            <option value="runoff" data-i18n="causeRunoff">Aşırı Yağış & Akış</option>
-            <option value="wildfire" data-i18n="causeWildfire">İklim Tetikli Yangın</option>
-            <option value="pest" data-i18n="causePest">Zararlı & Stres</option>
-            <option value="action" data-i18n="causeAction">Müdahale Çalışması</option>
-          </select>
+        <div class="feed-controls" role="group" aria-label="Olay türü filtresi">
+          <button class="segmented-btn active" type="button" data-feed-filter="all" data-i18n="filterAll">Tümü</button>
+          <button class="segmented-btn" type="button" data-feed-filter="loss" data-i18n="filterLoss">Kayıplar</button>
+          <button class="segmented-btn" type="button" data-feed-filter="action" data-i18n="filterAction">Müdahaleler</button>
         </div>
         <div id="liveFeed" class="live-feed"></div>
       </aside>
@@ -101,27 +86,26 @@
           <button id="btnStreet" class="btn" type="button" data-i18n="basemapStreet">Sokak</button>
         </div>
 
-        <div class="legend-box" aria-label="Symbol Legend">
-          <h3 data-i18n="legendTitle">Kayıp Nedeni Sembol Lejantı</h3>
-          <div class="legend-row">
-            <span class="sym-icon"><span class="sym-circle" style="background: var(--sym-drought);"></span></span>
-            <span data-i18n="causeDrought">Kuraklık & Isı Stresi</span>
-          </div>
-          <div class="legend-row">
-            <span class="sym-icon"><span class="sym-diamond" style="background: var(--sym-runoff);"></span></span>
-            <span data-i18n="causeRunoff">Aşırı Yağış & Akış</span>
-          </div>
-          <div class="legend-row">
-            <span class="sym-icon"><span class="sym-triangle"></span></span>
-            <span data-i18n="causeWildfire">İklim Tetikli Yangın</span>
-          </div>
-          <div class="legend-row">
-            <span class="sym-icon"><span class="sym-square" style="background: var(--sym-pest);"></span></span>
-            <span data-i18n="causePest">Zararlı & Stres</span>
-          </div>
-          <div class="legend-row">
-            <span class="sym-icon"><span class="sym-circle" style="background: var(--sym-action);"></span></span>
-            <span data-i18n="causeAction">Müdahale Çalışması</span>
+        <div id="legendBox" class="legend-box" aria-label="Harita lejantı">
+          <button id="legendToggle" class="legend-toggle" type="button" aria-expanded="false">
+            <span data-i18n="legendToggle">Lejant</span><span aria-hidden="true">+</span>
+          </button>
+          <div id="legendContent" class="legend-content">
+            <h3 data-i18n="legendTitle">Lejant</h3>
+            <div class="legend-row">
+              <span class="sym-icon"><span class="sym-circle" style="background: var(--sym-drought);"></span></span>
+              <span data-i18n="legendLoss">Kayıp</span>
+            </div>
+            <div class="legend-row">
+              <span class="sym-icon"><span class="sym-circle" style="background: var(--sym-action);"></span></span>
+              <span data-i18n="legendAction">Müdahale</span>
+            </div>
+            <div class="choropleth-scale">
+              <span data-i18n="choroplethScale">m²/kişi</span>
+              <span class="scale-item"><i class="status-crit"></i>&lt;6</span>
+              <span class="scale-item"><i class="status-warn"></i>6–&lt;9</span>
+              <span class="scale-item"><i class="status-ok"></i>≥9</span>
+            </div>
           </div>
         </div>
       </section>
@@ -130,17 +114,19 @@
       <aside class="right-panel">
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label" data-i18n="kpiCases">Kayıp / Vaka</div>
+            <div class="kpi-label" data-i18n="kpiCases">Açık kayıp kaydı</div>
             <div id="kpiCases" class="kpi-value">0</div>
+            <div id="kpiCasesSubline" class="kpi-subline"></div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label" data-i18n="kpiAvg">Ort. m²/Kişi</div>
             <div id="kpiAvg" class="kpi-value">0</div>
+            <div id="kpiAvgSubline" class="kpi-subline"></div>
           </div>
         </div>
 
-        <div class="card-box">
-          <h3 data-i18n="citySummaryTitle">Şehirlerde Kişi Başına Yeşil Alan</h3>
+        <section class="right-section">
+          <h3 data-i18n="citySummaryTitle">Oranlar</h3>
           <table class="city-table">
             <thead>
               <tr>
@@ -151,36 +137,57 @@
             </thead>
             <tbody id="cityTableBody"></tbody>
           </table>
-        </div>
+          <p id="thresholdLine" class="source-line"></p>
+          <p id="dataLine" class="source-line"></p>
+        </section>
 
-        <form id="recordForm" class="card-box">
-          <h3 data-i18n="formTitle">Yeşil Alan Kaybı / Çalışma Ekle</h3>
+        <form id="recordForm" class="right-section form-section">
+          <h3 data-i18n="formTitle">Kayıt ekle</h3>
           <div class="form-group">
-            <label for="citySelect" data-i18n="cityLabel">İl / Mahalle</label>
-            <select id="citySelect">
-              <option value="Ankara|Çankaya|39.9208|32.8541">Ankara — Çankaya</option>
-              <option value="İstanbul|Sarıyer|41.1682|29.0510">İstanbul — Sarıyer</option>
-              <option value="İzmir|Karşıyaka|38.4602|27.1100">İzmir — Karşıyaka</option>
-              <option value="Antalya|Kepez|36.9350|30.6550">Antalya — Kepez</option>
-              <option value="Konya|Meram|37.8450|32.4250">Konya — Meram</option>
-              <option value="Bursa|Nilüfer|40.2150|28.9450">Bursa — Nilüfer</option>
+            <label for="provinceSelect" data-i18n="provinceLabel">İl</label>
+            <select id="provinceSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="districtSelect" data-i18n="districtLabel">İlçe</label>
+            <select id="districtSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="neighborhoodSelect" data-i18n="neighborhoodLabel">Mahalle</label>
+            <select id="neighborhoodSelect"></select>
+          </div>
+          <div class="draw-controls">
+            <label for="drawModeSelect" data-i18n="drawModeLabel">Çizim</label>
+            <select id="drawModeSelect">
+              <option value="point" data-i18n="drawModePoint">Nokta</option>
+              <option value="polygon" data-i18n="drawModePolygon">Poligon</option>
+            </select>
+            <button id="markMapBtn" class="btn" type="button" data-i18n="markMapBtn">Haritada işaretle</button>
+            <button id="finishDrawingBtn" class="btn" type="button" hidden data-i18n="finishDrawingBtn">Poligonu tamamla</button>
+          </div>
+          <div class="form-group">
+            <label for="typeSelect" data-i18n="typeLabel">Tür</label>
+            <select id="typeSelect">
+              <option value="loss" data-i18n="lossType">Kayıp</option>
+              <option value="action" data-i18n="actionType">Müdahale</option>
             </select>
           </div>
           <div class="form-group">
-            <label for="causeSelect" data-i18n="causeLabel">Kayıp Nedeni / Çalışma Türü</label>
-            <select id="causeSelect">
-              <option value="drought" data-i18n="causeDrought">Kuraklık & Isı Stresi</option>
-              <option value="runoff" data-i18n="causeRunoff">Aşırı Yağış & Akış</option>
-              <option value="wildfire" data-i18n="causeWildfire">İklim Tetikli Yangın</option>
-              <option value="pest" data-i18n="causePest">Zararlı & Stres</option>
-              <option value="action" data-i18n="causeAction">Müdahale Çalışması</option>
-            </select>
+            <label for="causeSelect" data-i18n="causeLabel">Kayıp nedeni</label>
+            <select id="causeSelect"></select>
+          </div>
+          <div class="form-group unit-field">
+            <label for="areaInput" data-i18n="areaLabel">Etki alanı</label>
+            <div><input id="areaInput" type="number" min="0" step="0.1" required /><span>m²</span></div>
+          </div>
+          <div id="retentionGroup" class="form-group unit-field" hidden>
+            <label for="retentionInput" data-i18n="retentionLabel">Tutma</label>
+            <div><input id="retentionInput" type="number" min="0" step="0.1" /><span>m³</span></div>
           </div>
           <div class="form-group">
-            <label for="noteInput" data-i18n="noteLabel">Mühendis Bulgusu / Alan Notu</label>
-            <textarea id="noteInput" rows="2" required placeholder="Örn: 12.400 m² kuraklık stresi..."></textarea>
+            <label for="noteInput" data-i18n="noteLabel">Not</label>
+            <textarea id="noteInput" rows="2" placeholder="Serbest açıklama"></textarea>
           </div>
-          <button type="submit" class="btn btn-primary" data-i18n="saveRecordBtn">Haritaya & Akışa Ekle</button>
+          <button id="saveRecordBtn" type="submit" class="btn btn-primary" data-i18n="saveRecordBtn" disabled>Kaydet</button>
           <div id="formStatus" class="status-msg"></div>
         </form>
       </aside>

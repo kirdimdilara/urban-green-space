@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GreenPulse GIS — Şehir & Mahalle Yeşil Alan Oranları</title>
+  <title>GreenPulse — Oranlar</title>
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -11,11 +11,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="topbar-left">
-        <div class="brand-badge">
-          <span class="brand-dot"></span>
-          <span>GreenPulse</span>
-        </div>
-        <span class="scope-pill" data-i18n="pageBadge">Şehir & Mahalle Yeşil Alan Oranları</span>
+        <div class="brand-badge"><span>GreenPulse</span></div>
       </div>
       <div class="topbar-right">
         <a href="index.html" class="btn" data-i18n="backToMap">Haritaya Dön</a>
@@ -41,6 +37,8 @@
           </thead>
           <tbody id="cityFullBody"></tbody>
         </table>
+        <p id="cityThresholdLine" class="source-line"></p>
+        <p id="cityDataLine" class="source-line"></p>
       </section>
 
       <section class="doc-card">
@@ -58,6 +56,8 @@
           </thead>
           <tbody id="nbFullBody"></tbody>
         </table>
+        <p id="nbThresholdLine" class="source-line"></p>
+        <p id="nbDataLine" class="source-line"></p>
       </section>
     </main>
   </div>
@@ -77,30 +77,39 @@
 
     const dict = {
       tr: {
-        pageBadge: "Şehir & Mahalle Yeşil Alan Oranları",
+        pageBadge: "Oranlar",
         backToMap: "Haritaya Dön",
         cityTableHeading: "Şehirlerde Kişi Başına Düşen Yeşil Alan Oranları",
         nbTableHeading: "Mahalle Bazlı Yeşil Alan Miktarları ve Oranları",
-        whoNote: "DSÖ (WHO) minimum önerisi kişi başına <strong>9.0 m²</strong> yeşil alandır. Aşağıdaki tablo şehirlerin toplam yeşil alan, nüfus ve kişi başına düşen oranlarını gösterir.",
-        thCity: "Şehir", thNb: "Mahalle / İlçe", thGreen: "Yeşil Alan (m²)", thPop: "Nüfus", thRatio: "Oran (m²/Kişi)", thStatus: "Durum",
-        ok: "Yeterli", warn: "Sınırda", crit: "Yetersiz"
+        whoNote: "Aşağıdaki tablo şehirlerin toplam yeşil alan, nüfus ve kişi başına düşen oranlarını gösterir.",
+        thCity: "Şehir", thNb: "Mahalle", thGreen: "Yeşil Alan (m²)", thPop: "Nüfus", thRatio: "Oran (m²/Kişi)", thStatus: "Durum",
+        ok: "Yeterli", warn: "Sınırda", crit: "Yetersiz",
+        thresholdLine: "Eşik: <6 yetersiz · 6–<9 sınırda · ≥9 yeterli (kaynak: TODO)",
+        dataLine: "Veri: kaynak: TODO, yıl: TODO"
       },
       en: {
-        pageBadge: "City & Neighborhood Green Space Ratios",
+        pageBadge: "Ratios",
         backToMap: "Back to Map",
         cityTableHeading: "Per-Capita Green Space Ratios by City",
         nbTableHeading: "Neighborhood Green Space Amounts & Ratios",
-        whoNote: "WHO minimum benchmark is <strong>9.0 m²</strong> per person. The table aggregates green area, population, and per-capita ratio across pilot cities.",
-        thCity: "City", thNb: "Neighborhood / District", thGreen: "Green Area (m²)", thPop: "Population", thRatio: "Ratio (m²/Capita)", thStatus: "Status",
-        ok: "Sufficient", warn: "Borderline", crit: "Deficit"
+        whoNote: "The table aggregates green area, population, and per-capita ratio across pilot cities.",
+        thCity: "City", thNb: "Neighborhood", thGreen: "Green Area (m²)", thPop: "Population", thRatio: "Ratio (m²/Capita)", thStatus: "Status",
+        ok: "Sufficient", warn: "Borderline", crit: "Deficit",
+        thresholdLine: "Threshold: <6 deficit · 6–<9 borderline · ≥9 sufficient (source: TODO)",
+        dataLine: "Data: source: TODO, year: TODO"
       }
     };
 
     let lang = localStorage.getItem("gp_lang") || "tr";
     const statusBadge = (r) => {
-      if (r >= 9) return `<span class="badge badge-ok">${dict[lang].ok}</span>`;
-      if (r >= 6) return `<span class="badge badge-warn">${dict[lang].warn}</span>`;
-      return `<span class="badge badge-crit">${dict[lang].crit}</span>`;
+      const cls = r >= 9 ? "ok" : r >= 6 ? "warn" : "crit";
+      const label = cls === "ok" ? dict[lang].ok : cls === "warn" ? dict[lang].warn : dict[lang].crit;
+      return `<span class="status-dot status-${cls}"></span>${label}`;
+    };
+
+    const ratioCell = (r) => {
+      const barWidth = Math.min(100, (r / 9) * 100);
+      return `<span>${r.toFixed(1)}</span><span class="table-bar"><span class="table-bar-fill status-${r >= 9 ? "ok" : r >= 6 ? "warn" : "crit"}" style="width:${barWidth}%"></span></span>`;
     };
 
     const render = () => {
@@ -110,6 +119,10 @@
         if (dict[lang][k]) el.innerHTML = dict[lang][k];
       });
       document.getElementById("langTogglePage").textContent = lang === "tr" ? "EN" : "TR";
+      document.getElementById("cityThresholdLine").textContent = dict[lang].thresholdLine;
+      document.getElementById("cityDataLine").textContent = dict[lang].dataLine;
+      document.getElementById("nbThresholdLine").textContent = dict[lang].thresholdLine;
+      document.getElementById("nbDataLine").textContent = dict[lang].dataLine;
 
       const cityMap = {};
       NEIGHBORHOODS.forEach(n => {
@@ -121,13 +134,13 @@
       document.getElementById("cityFullBody").innerHTML = Object.entries(cityMap)
         .map(([city, v]) => {
           const r = v.green / v.pop;
-          return `<tr><td><strong>${city}</strong></td><td>${v.green.toLocaleString()}</td><td>${v.pop.toLocaleString()}</td><td>${r.toFixed(2)}</td><td>${statusBadge(r)}</td></tr>`;
+          return `<tr><td><strong>${city}</strong></td><td>${v.green.toLocaleString()}</td><td>${v.pop.toLocaleString()}</td><td>${ratioCell(r)}</td><td>${statusBadge(r)}</td></tr>`;
         }).join("");
 
       document.getElementById("nbFullBody").innerHTML = NEIGHBORHOODS
         .map(n => {
           const r = n.green_m2 / n.pop;
-          return `<tr><td>${n.city}</td><td>${n.name}</td><td>${n.green_m2.toLocaleString()}</td><td>${n.pop.toLocaleString()}</td><td>${r.toFixed(2)}</td><td>${statusBadge(r)}</td></tr>`;
+          return `<tr><td>${n.city}</td><td>${n.name}</td><td>${n.green_m2.toLocaleString()}</td><td>${n.pop.toLocaleString()}</td><td>${ratioCell(r)}</td><td>${statusBadge(r)}</td></tr>`;
         }).join("");
     };
 
