@@ -287,6 +287,36 @@ html, body {
   backdrop-filter: blur(6px);
 }
 
+.place-label-icon {
+  background: transparent;
+  border: none;
+}
+
+.place-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-shadow:
+    -1px -1px 0 var(--bg-canvas),
+    1px -1px 0 var(--bg-canvas),
+    -1px 1px 0 var(--bg-canvas),
+    1px 1px 0 var(--bg-canvas);
+}
+
+.place-pin {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border: 1px solid var(--bg-canvas);
+  border-radius: 50%;
+  background: var(--status-warn);
+  box-shadow: 0 0 0 1px var(--bg-canvas);
+}
+
 .legend-box {
   position: absolute;
   bottom: 18px;

@@ -31,6 +31,7 @@ const I18N = {
     choroplethScale: "m²/kişi",
     basemapSat: "Uydu",
     basemapStreet: "Sokak",
+    placesLayer: "Yer Adları",
     kpiCases: "Açık kayıp kaydı",
     kpiAvg: "Ort. m²/Kişi",
     citySummaryTitle: "Oranlar",
@@ -107,6 +108,7 @@ const I18N = {
     choroplethScale: "m²/capita",
     basemapSat: "Satellite",
     basemapStreet: "Street",
+    placesLayer: "Place Names",
     kpiCases: "Open loss record",
     kpiAvg: "Avg m²/capita",
     citySummaryTitle: "Ratios",
@@ -216,7 +218,7 @@ let events = INITIAL_EVENTS.map(ev => ({ ...ev }));
 let paused = false;
 let streamIdx = 0;
 let filterMode = "all";
-let map, markerLayer, choroplethLayer, satLayer, streetLayer;
+let map, markerLayer, choroplethLayer, placeLayer, satLayer, streetLayer;
 let highlightedEventId = null;
 let pulseIds = new Set();
 let isDrawing = false;
@@ -354,9 +356,11 @@ function initMap() {
       fillOpacity: 0.28
     })
   }).addTo(map);
+  placeLayer = L.layerGroup().addTo(map);
 
   renderChoropleth();
   renderMarkers();
+  renderPlaceLabels();
 
   document.getElementById("btnSatellite").addEventListener("click", () => {
     if (!map.hasLayer(satLayer)) map.addLayer(satLayer);
@@ -370,9 +374,50 @@ function initMap() {
     document.getElementById("btnStreet").classList.add("active");
     document.getElementById("btnSatellite").classList.remove("active");
   });
+  document.getElementById("btnPlaces").addEventListener("click", () => {
+    const button = document.getElementById("btnPlaces");
+    const visible = !map.hasLayer(placeLayer);
+    if (visible) {
+      map.addLayer(placeLayer);
+      renderPlaceLabels();
+    } else {
+      map.removeLayer(placeLayer);
+    }
+    button.classList.toggle("active", visible);
+    button.setAttribute("aria-pressed", String(visible));
+  });
 
   map.on("click", handleMapClick);
   map.on("dblclick", finishPolygon);
+  map.on("zoomend moveend", renderPlaceLabels);
+}
+
+function renderPlaceLabels() {
+  if (!placeLayer || !map || !map.hasLayer(placeLayer)) return;
+  placeLayer.clearLayers();
+
+  const zoom = map.getZoom();
+  if (zoom < 6) return;
+
+  const bounds = map.getBounds();
+  const showAll = zoom >= 8;
+  PLACES.forEach(([name, lat, lon, population, priority]) => {
+    if (!showAll && priority !== 1) return;
+    if (!bounds.contains([lat, lon])) return;
+
+    const icon = L.divIcon({
+      className: "place-label-icon",
+      html: `<span class="place-label"><span class="place-pin"></span><span>${name}</span></span>`,
+      iconSize: [160, 24],
+      iconAnchor: [5, 12]
+    });
+    L.marker([lat, lon], {
+      icon,
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 1000
+    }).addTo(placeLayer);
+  });
 }
 
 function approximateBoundary(n) {
