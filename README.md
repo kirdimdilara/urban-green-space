@@ -1,4 +1,4 @@
-# GreenPulse GIS — Yeşil Alan Kaybı, Kişi Başına Yeşil Alan Oranı & Müdahale Portalı
+# GreenPulse
 
 Internal municipal geospatial decision-support system for **GMT 352** aligned with **UN SDG 13 (Climate Action)** and **SDG 11 (Sustainable Cities and Communities)**.
 Pilot study area: **Türkiye** (Ankara, İstanbul, İzmir, Antalya, Konya, Bursa).
