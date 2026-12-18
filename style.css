@@ -351,6 +351,7 @@ html, body {
 .legend-box h3 { font-size: 0.82rem; margin-bottom: 8px; }
 .legend-row { display: flex; align-items: center; gap: 9px; font-size: 0.77rem; color: var(--text-secondary); margin-bottom: 6px; }
 .legend-row:last-child { margin-bottom: 0; }
+.legend-row .place-pin { width: 10px; height: 10px; }
 
 .sym-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .sym-circle { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
