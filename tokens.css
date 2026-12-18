@@ -1,0 +1,34 @@
+/* Design Tokens — GreenPulse */
+:root {
+  --bg-canvas: #0b1310;
+  --bg-surface: #111d18;
+  --bg-elevated: #172720;
+  --bg-input: #0e1814;
+  --border-subtle: rgba(148, 184, 166, 0.16);
+  --border-strong: rgba(148, 184, 166, 0.34);
+
+  --text-primary: #eef6f1;
+  --text-secondary: #a8bdb2;
+  --text-muted: #748c80;
+
+  --accent-primary: #2eb872;
+  --accent-primary-hover: #259c60;
+  --accent-soft: rgba(46, 184, 114, 0.14);
+
+  --sym-drought: #ef6c00;
+  --sym-runoff: #0288d1;
+  --sym-wildfire: #d32f2f;
+  --sym-pest: #8e24aa;
+  --sym-action: #2eb872;
+
+  --status-ok: #2eb872;
+  --status-warn: #f59e0b;
+  --status-crit: #ef4444;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.42);
+}

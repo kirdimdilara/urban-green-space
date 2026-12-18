@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenPulse GIS — Şehir & Mahalle Yeşil Alan Oranları</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <span>GreenPulse GIS</span>
+        </div>
+        <span class="scope-pill" data-i18n="pageBadge">Şehir & Mahalle Yeşil Alan Oranları</span>
+      </div>
+      <div class="topbar-right">
+        <a href="index.html" class="btn" data-i18n="backToMap">Haritaya Dön</a>
+        <button id="langTogglePage" class="btn" type="button">EN</button>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <section class="doc-card">
+        <h1 data-i18n="cityTableHeading">Şehirlerde Kişi Başına Düşen Yeşil Alan Oranları</h1>
+        <p data-i18n="whoNote">
+          DSÖ (WHO) minimum önerisi kişi başına <strong>9.0 m²</strong> yeşil alandır. Aşağıdaki tablo şehirlerin toplam yeşil alan, nüfus ve kişi başına düşen oranlarını gösterir.
+        </p>
+        <table class="full-table">
+          <thead>
+            <tr>
+              <th data-i18n="thCity">Şehir</th>
+              <th data-i18n="thGreen">Yeşil Alan (m²)</th>
+              <th data-i18n="thPop">Nüfus</th>
+              <th data-i18n="thRatio">Oran (m²/Kişi)</th>
+              <th data-i18n="thStatus">Durum</th>
+            </tr>
+          </thead>
+          <tbody id="cityFullBody"></tbody>
+        </table>
+      </section>
+
+      <section class="doc-card">
+        <h2 data-i18n="nbTableHeading">Mahalle Bazlı Yeşil Alan Miktarları ve Oranları</h2>
+        <table class="full-table">
+          <thead>
+            <tr>
+              <th data-i18n="thCity">Şehir</th>
+              <th data-i18n="thNb">Mahalle / İlçe</th>
+              <th data-i18n="thGreen">Yeşil Alan (m²)</th>
+              <th data-i18n="thPop">Nüfus</th>
+              <th data-i18n="thRatio">Oran (m²/Kişi)</th>
+              <th data-i18n="thStatus">Durum</th>
+            </tr>
+          </thead>
+          <tbody id="nbFullBody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const NEIGHBORHOODS = [
+      { city: "Ankara", name: "Çankaya — Bahçelievler", green_m2: 142000, pop: 24500 },
+      { city: "Ankara", name: "Mamak — Boğaziçi", green_m2: 96000, pop: 31200 },
+      { city: "İstanbul", name: "Sarıyer — Bahçeköy", green_m2: 410000, pop: 18500 },
+      { city: "İstanbul", name: "Kadıköy — Moda", green_m2: 128000, pop: 29800 },
+      { city: "İzmir", name: "Karşıyaka — Bostanlı", green_m2: 265000, pop: 32000 },
+      { city: "İzmir", name: "Bornova — Erzene", green_m2: 184000, pop: 27400 },
+      { city: "Antalya", name: "Kepez — Varsak", green_m2: 215000, pop: 28900 },
+      { city: "Konya", name: "Meram — Havzan", green_m2: 298000, pop: 22100 },
+      { city: "Bursa", name: "Nilüfer — İhsaniye", green_m2: 334000, pop: 30600 }
+    ];
+
+    const dict = {
+      tr: {
+        pageBadge: "Şehir & Mahalle Yeşil Alan Oranları",
+        backToMap: "Haritaya Dön",
+        cityTableHeading: "Şehirlerde Kişi Başına Düşen Yeşil Alan Oranları",
+        nbTableHeading: "Mahalle Bazlı Yeşil Alan Miktarları ve Oranları",
+        whoNote: "DSÖ (WHO) minimum önerisi kişi başına <strong>9.0 m²</strong> yeşil alandır. Aşağıdaki tablo şehirlerin toplam yeşil alan, nüfus ve kişi başına düşen oranlarını gösterir.",
+        thCity: "Şehir", thNb: "Mahalle / İlçe", thGreen: "Yeşil Alan (m²)", thPop: "Nüfus", thRatio: "Oran (m²/Kişi)", thStatus: "Durum",
+        ok: "Yeterli", warn: "Sınırda", crit: "Yetersiz"
+      },
+      en: {
+        pageBadge: "City & Neighborhood Green Space Ratios",
+        backToMap: "Back to Map",
+        cityTableHeading: "Per-Capita Green Space Ratios by City",
+        nbTableHeading: "Neighborhood Green Space Amounts & Ratios",
+        whoNote: "WHO minimum benchmark is <strong>9.0 m²</strong> per person. The table aggregates green area, population, and per-capita ratio across pilot cities.",
+        thCity: "City", thNb: "Neighborhood / District", thGreen: "Green Area (m²)", thPop: "Population", thRatio: "Ratio (m²/Capita)", thStatus: "Status",
+        ok: "Sufficient", warn: "Borderline", crit: "Deficit"
+      }
+    };
+
+    let lang = localStorage.getItem("gp_lang") || "tr";
+    const statusBadge = (r) => {
+      if (r >= 9) return `<span class="badge badge-ok">${dict[lang].ok}</span>`;
+      if (r >= 6) return `<span class="badge badge-warn">${dict[lang].warn}</span>`;
+      return `<span class="badge badge-crit">${dict[lang].crit}</span>`;
+    };
+
+    const render = () => {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (dict[lang][k]) el.innerHTML = dict[lang][k];
+      });
+      document.getElementById("langTogglePage").textContent = lang === "tr" ? "EN" : "TR";
+
+      const cityMap = {};
+      NEIGHBORHOODS.forEach(n => {
+        if (!cityMap[n.city]) cityMap[n.city] = { green: 0, pop: 0 };
+        cityMap[n.city].green += n.green_m2;
+        cityMap[n.city].pop += n.pop;
+      });
+
+      document.getElementById("cityFullBody").innerHTML = Object.entries(cityMap)
+        .map(([city, v]) => {
+          const r = v.green / v.pop;
+          return `<tr><td><strong>${city}</strong></td><td>${v.green.toLocaleString()}</td><td>${v.pop.toLocaleString()}</td><td>${r.toFixed(2)}</td><td>${statusBadge(r)}</td></tr>`;
+        }).join("");
+
+      document.getElementById("nbFullBody").innerHTML = NEIGHBORHOODS
+        .map(n => {
+          const r = n.green_m2 / n.pop;
+          return `<tr><td>${n.city}</td><td>${n.name}</td><td>${n.green_m2.toLocaleString()}</td><td>${n.pop.toLocaleString()}</td><td>${r.toFixed(2)}</td><td>${statusBadge(r)}</td></tr>`;
+        }).join("");
+    };
+
+    document.getElementById("langTogglePage").addEventListener("click", () => {
+      lang = lang === "tr" ? "en" : "tr";
+      localStorage.setItem("gp_lang", lang);
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenPulse GIS — Yeşil Alan Kaybı & Oran Analiz Portalı</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+</head>
+<body>
+  <!-- Giriş Ekranı (Kayıt Olma Yok — Sadece Belediye Personeli) -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <span>GreenPulse GIS</span>
+        </div>
+        <button id="langToggleAuth" class="btn" type="button">EN</button>
+      </div>
+      <h1 data-i18n="loginTitle">Belediye Personel Girişi</h1>
+      <p class="auth-subtitle" data-i18n="loginSubtitle">
+        Yalnızca yetkili belediye mühendisleri ve görevlileri içindir.
+      </p>
+      <div class="policy-notice" data-i18n="noPublicNotice">
+        Halk ihbarı kapalıdır • Kayıt olma ekranı bulunmamaktadır.
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="staffEmail" data-i18n="emailLabel">Kurumsal E-posta / Sicil</label>
+          <input id="staffEmail" type="text" placeholder="muhendis@belediye.gov.tr" required />
+        </div>
+        <div class="form-group">
+          <label for="staffRole" data-i18n="roleLabel">Birim Rolü</label>
+          <select id="staffRole">
+            <option value="engineer" data-i18n="roleEngineer">Çevre / Geomatik Mühendisi</option>
+            <option value="officer" data-i18n="roleOfficer">Saha & Planlama Görevlisi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="staffPass" data-i18n="passLabel">Şifre</label>
+          <input id="staffPass" type="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" data-i18n="loginBtn">Giriş Yap</button>
+        <div id="authError" class="auth-error"></div>
+      </form>
+      <div class="demo-hint" data-i18n="demoHint">
+        Demo giriş: <strong>muhendis@belediye.gov.tr</strong> / <strong>GreenPulse2026!</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ana Portal -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <span>GreenPulse GIS</span>
+        </div>
+        <span class="scope-pill" data-i18n="pilotScope">Pilot: Türkiye • SDG 13</span>
+      </div>
+      <div class="topbar-right">
+        <span id="userChip" class="user-chip">—</span>
+        <a href="sehir_oranlari.html" class="btn" data-i18n="cityRatiosLink">Şehir & Mahalle Oranları</a>
+        <button id="langToggle" class="btn" type="button">EN</button>
+        <button id="logoutBtn" class="btn" type="button" data-i18n="logoutBtn">Çıkış</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Sol Panel: Canlı Gelişmeler -->
+      <aside class="left-panel">
+        <div class="panel-header">
+          <h2>
+            <span class="live-dot"></span>
+            <span data-i18n="liveFeedTitle">Canlı Gelişmeler</span>
+          </h2>
+          <button id="pauseFeedBtn" class="btn" type="button" data-i18n="pauseBtn">Duraklat</button>
+        </div>
+        <div class="feed-controls">
+          <select id="causeFilter">
+            <option value="all" data-i18n="filterAll">Tüm Kayıp Nedenleri / Çalışmalar</option>
+            <option value="drought" data-i18n="causeDrought">Kuraklık & Isı Stresi</option>
+            <option value="runoff" data-i18n="causeRunoff">Aşırı Yağış & Akış</option>
+            <option value="wildfire" data-i18n="causeWildfire">İklim Tetikli Yangın</option>
+            <option value="pest" data-i18n="causePest">Zararlı & Stres</option>
+            <option value="action" data-i18n="causeAction">Müdahale Çalışması</option>
+          </select>
+        </div>
+        <div id="liveFeed" class="live-feed"></div>
+      </aside>
+
+      <!-- Orta Alan: Harita (Uydu + Sokak) ve Sembol Lejantı -->
+      <section class="map-stage">
+        <div id="map"></div>
+
+        <div class="basemap-switcher" role="group" aria-label="Basemap Switcher">
+          <button id="btnSatellite" class="btn active" type="button" data-i18n="basemapSat">Uydu</button>
+          <button id="btnStreet" class="btn" type="button" data-i18n="basemapStreet">Sokak</button>
+        </div>
+
+        <div class="legend-box" aria-label="Symbol Legend">
+          <h3 data-i18n="legendTitle">Kayıp Nedeni Sembol Lejantı</h3>
+          <div class="legend-row">
+            <span class="sym-icon"><span class="sym-circle" style="background: var(--sym-drought);"></span></span>
+            <span data-i18n="causeDrought">Kuraklık & Isı Stresi</span>
+          </div>
+          <div class="legend-row">
+            <span class="sym-icon"><span class="sym-diamond" style="background: var(--sym-runoff);"></span></span>
+            <span data-i18n="causeRunoff">Aşırı Yağış & Akış</span>
+          </div>
+          <div class="legend-row">
+            <span class="sym-icon"><span class="sym-triangle"></span></span>
+            <span data-i18n="causeWildfire">İklim Tetikli Yangın</span>
+          </div>
+          <div class="legend-row">
+            <span class="sym-icon"><span class="sym-square" style="background: var(--sym-pest);"></span></span>
+            <span data-i18n="causePest">Zararlı & Stres</span>
+          </div>
+          <div class="legend-row">
+            <span class="sym-icon"><span class="sym-circle" style="background: var(--sym-action);"></span></span>
+            <span data-i18n="causeAction">Müdahale Çalışması</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sağ Panel: Şehirlerdeki Kişi Başına Yeşil Alan Oranları & Kayıt Formu -->
+      <aside class="right-panel">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiCases">Kayıp / Vaka</div>
+            <div id="kpiCases" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiAvg">Ort. m²/Kişi</div>
+            <div id="kpiAvg" class="kpi-value">0</div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 data-i18n="citySummaryTitle">Şehirlerde Kişi Başına Yeşil Alan</h3>
+          <table class="city-table">
+            <thead>
+              <tr>
+                <th data-i18n="thCity">Şehir</th>
+                <th data-i18n="thRatio">m²/Kişi</th>
+                <th data-i18n="thStatus">Durum</th>
+              </tr>
+            </thead>
+            <tbody id="cityTableBody"></tbody>
+          </table>
+        </div>
+
+        <form id="recordForm" class="card-box">
+          <h3 data-i18n="formTitle">Yeşil Alan Kaybı / Çalışma Ekle</h3>
+          <div class="form-group">
+            <label for="citySelect" data-i18n="cityLabel">İl / Mahalle</label>
+            <select id="citySelect">
+              <option value="Ankara|Çankaya|39.9208|32.8541">Ankara — Çankaya</option>
+              <option value="İstanbul|Sarıyer|41.1682|29.0510">İstanbul — Sarıyer</option>
+              <option value="İzmir|Karşıyaka|38.4602|27.1100">İzmir — Karşıyaka</option>
+              <option value="Antalya|Kepez|36.9350|30.6550">Antalya — Kepez</option>
+              <option value="Konya|Meram|37.8450|32.4250">Konya — Meram</option>
+              <option value="Bursa|Nilüfer|40.2150|28.9450">Bursa — Nilüfer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="causeSelect" data-i18n="causeLabel">Kayıp Nedeni / Çalışma Türü</label>
+            <select id="causeSelect">
+              <option value="drought" data-i18n="causeDrought">Kuraklık & Isı Stresi</option>
+              <option value="runoff" data-i18n="causeRunoff">Aşırı Yağış & Akış</option>
+              <option value="wildfire" data-i18n="causeWildfire">İklim Tetikli Yangın</option>
+              <option value="pest" data-i18n="causePest">Zararlı & Stres</option>
+              <option value="action" data-i18n="causeAction">Müdahale Çalışması</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="noteInput" data-i18n="noteLabel">Mühendis Bulgusu / Alan Notu</label>
+            <textarea id="noteInput" rows="2" required placeholder="Örn: 12.400 m² kuraklık stresi..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" data-i18n="saveRecordBtn">Haritaya & Akışa Ekle</button>
+          <div id="formStatus" class="status-msg"></div>
+        </form>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
