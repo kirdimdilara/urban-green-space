@@ -1,8 +1,8 @@
 # GreenPulse
 
 Internal municipal geospatial decision-support system.
-Live Web Map: https://kirdimdilara.github.io/urban-green-space/
-Pilot study area: **Türkiye** (Ankara, İstanbul, İzmir, Antalya, Konya, Bursa).
+* **Live Web Map:** https://kirdimdilara.github.io/urban-green-space/
+* **Pilot Study Area:** **Türkiye** (Ankara, İstanbul, İzmir, Antalya, Konya, Bursa).
 
 ## Core Features
 - **Staff-Only Login Gate:** No public/citizen reporting and no registration screen. Access is restricted to municipal engineers and officers (`@belediye.gov.tr` / `sicil-*`).
